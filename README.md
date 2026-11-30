@@ -219,20 +219,28 @@ Observação: o núcleo do Arduino pode manter inicializações e interrupções
 O enunciado exige **histórico de commits feito ao longo do período**, não apenas um commit final, porém não me atentei a esse quesito, pois fiz o projeto em meu Visual Studio e so fui adicionar ao meu github no dia 16/11/2026. Com isso criei os commits no Github com as datas e alterações feitas nos respectivos dias, estão descritos nas descrições de cada commit. Segue os aqui tambem o historico:
 
 ### - Arquivo sketch.ino:
-1. `Estrutura inicial ATmega328P: Introdução do projeto, iniciando a estrutura do projeto. -> `/11/2026`.`
+1. `Configuração dos GPIOs. -> `23/11/2026`.`
+2. `Implementar funções de configuração para periféricos. -> `24/11/2026`.`
+3. `Implementar uma lógica de tratamento de botões e controle de LEDs. -> `26/11/2026`.`
+4. `Adicionar funções de saída de LED e comunicação serial. -> `27/11/2026`.`
 
 ### - Arquivo README.md:
-1. `Adicionando o README: Adicionando um arquivo README com detalhes e instruções do projeto -> `/11/2026`.`
+1. `Adicionando o README: Adicionando um arquivo README com detalhes e instruções do projeto. -> `29/11/2026`.`
+2. `Atualização README-> `29/11/2026`.`
 
 ### - Arquivo diagram.json:
-1. `Adicionados planos de testes para CPUlator ARMv7: Documentação do plano de testes para CPUlator ARMv7 / DE1-SoC, incluindo preparação, casos funcionais, sequência completa do modo 11, inspeção de sub-rotinas e critérios de aprovação -> `/11/2026`.`
+1. `Configuração inicial do diagrama de circuito. -> `27/11/2026`.`
+2. `Corrigindo a formatação no arquivo diagram.json. -> `27/11/2026`.`
+
+### - Validação:
+1. `Validação. -> `26/11/2026`.`
 
 ### - Gravação do Vídeo:
-1. `Gravação do Vídeo -> `/11/2026`.`
+1. `Gravação do Vídeo. -> `28/11/2026`.`
 
 ## 16. Declaração de utilização de inteligência artificial
 
-A elaboração inicial do código, da estrutura do circuito `diagram.json`, do plano de testes, do README e dos materiais de apresentação contou com auxílio de inteligência artificial (ChatGPT). O auxílio envolveu propostas de configuração de registradores, organização de funções, cálculos de temporizadores e elaboração de documentação. A inspeção dos arquivos e de regras estáticas não substitui a compilação AVR ou a simulação no Wokwi. O estudante deverá revisar, compilar, executar, testar, corrigir quando necessário e compreender o código antes de apresentá-lo. Esta declaração deve ser atualizada para refletir com precisão o que o estudante efetivamente fizer nas etapas posteriores.
+Foi utilizada inteligência artificial (ChatGPT, OpenAI) para auxiliar no desenvolvimento e na estruturação do código C/C++ para o ATmega328P, na configuração dos periféricos por registradores, no planejamento dos testes e na elaboração da documentação técnica. O projeto foi preparado para simulação no Wokwi, utilizando Arduino Uno. Cabe ao autor revisar, compreender, ajustar, executar, validar o funcionamento e assumir integralmente a responsabilidade pelo código, circuito e demais materiais apresentados.
 
 ## 17. Referências técnicas
 
