@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "author": "Trabalho C2 - Microprocessadores e Microcontroladores",
+  "editor": "wokwi",
+  "parts": [
+    { "type": "wokwi-arduino-uno", "id": "uno", "top": 105, "left": 60, "attrs": {} },
+    { "type": "wokwi-potentiometer", "id": "pot1", "top": -65, "left": -145, "attrs": { "value": "512" } },
+    { "type": "wokwi-pushbutton", "id": "btn1", "top": 165, "left": -150, "attrs": { "color": "blue", "label": "Alternar modo", "key": "B" } },
+    { "type": "wokwi-led", "id": "ledPrincipal", "top": -45, "left": 385, "attrs": { "color": "red", "label": "LED PWM" } },
+    { "type": "wokwi-resistor", "id": "rPrincipal", "top": 32, "left": 385, "attrs": { "value": "220" } },
+    { "type": "wokwi-led", "id": "ledModo", "top": 170, "left": 385, "attrs": { "color": "green", "label": "Modo PISCA" } },
+    { "type": "wokwi-resistor", "id": "rModo", "top": 247, "left": 385, "attrs": { "value": "220" } }
+  ],
+  "connections": [
+    [ "pot1:VCC", "uno:5V", "red", [] ],
+    [ "pot1:GND", "uno:GND.3", "black", [] ],
+    [ "pot1:SIG", "uno:A0", "green", [] ],
+    [ "btn1:1.l", "uno:2", "blue", [] ],
+    [ "btn1:2.l", "uno:GND.1", "black", [] ],
+    [ "uno:3", "rPrincipal:1", "green", [] ],
+    [ "rPrincipal:2", "ledPrincipal:A", "green", [] ],
+    [ "ledPrincipal:C", "uno:GND.2", "black", [] ],
+    [ "uno:8", "rModo:1", "green", [] ],
+    [ "rModo:2", "ledModo:A", "green", [] ],
+    [ "ledModo:C", "uno:GND.2", "black", [] ]
+  ],
+  "serialMonitor": {
+    "display": "always",
+    "newline": "lf"
+  }
+}
