@@ -238,3 +238,64 @@ void aplicarPWM(uint8_t duty) {
     TCCR2A = (TCCR2A & (uint8_t)~_BV(COM2B0)) | _BV(COM2B1);
   }
 }
+
+void atualizarSaidaLED() {
+  uint8_t duty;
+  if (modoAtual == MANUAL) {
+    duty = (uint8_t)(leituraADC >> 2); // 10 bits -> 8 bits.
+  } else {
+    duty = ledPiscaLigado ? 255 : 0; // Nao depende do potenciometro.
+  }
+  aplicarPWM(duty);
+}
+
+void prepararLinhaSerial(uint32_t agora) {
+  if ((uint32_t)(agora - instanteSerial) < PERIODO_SERIAL_MS) return;
+  // A proxima transmissao so comeca apos liberar o buffer anterior.
+  if (posicaoSerial < tamanhoSerial) return;
+
+  instanteSerial += PERIODO_SERIAL_MS;
+  // Escala nominal do ADC em centivolts: 0..500, arredondamento inteiro.
+  uint16_t centivolts = (uint16_t)(((uint32_t)leituraADC * 500UL + 511UL) / 1023UL);
+  uint16_t parteInteira = centivolts / 100;
+  uint16_t parteDecimal = centivolts % 100;
+  const char *nomeModo = (modoAtual == MANUAL) ? "MANUAL" : "PISCA";
+
+  int n = snprintf(linhaSerial, sizeof(linhaSerial),
+                   "modo=%-6s adc=%u v=%u.%02u\n",
+                   nomeModo, (unsigned)leituraADC,
+                   (unsigned)parteInteira, (unsigned)parteDecimal);
+  if (n > 0 && n < (int)sizeof(linhaSerial)) {
+    posicaoSerial = 0;
+    tamanhoSerial = (uint8_t)n;
+  }
+}
+
+void transmitirUSARTNaoBloqueante() {
+  if (posicaoSerial < tamanhoSerial && (UCSR0A & _BV(UDRE0))) {
+    // Envia no maximo um byte por iteracao; nunca espera pela UART.
+    UDR0 = (uint8_t)linhaSerial[posicaoSerial++];
+  }
+}
+
+void setup() {
+  cli();
+  configurarGPIO();
+  configurarADC();
+  configurarTimer2PWM();
+  configurarUSART0();
+  configurarTimer1();
+  configurarINT0();
+  sei();
+  aplicarPWM(0); // Inicialmente apagado ate a primeira leitura do ADC.
+}
+
+void loop() {
+  const uint32_t agora = lerTempoMs();
+  atualizarADC(agora);
+  atualizarBotao(agora);
+  atualizarPisca(agora);
+  atualizarSaidaLED();
+  prepararLinhaSerial(agora);
+  transmitirUSARTNaoBloqueante();
+}
