@@ -134,3 +134,107 @@ void configurarUSART0() {
   UBRR0L = 103;
   UCSR0C = _BV(UCSZ01) | _BV(UCSZ00); // 8 bits, 1 stop, sem paridade.
   UCSR0B = _BV(TXEN0); // Transmissor habilitado; sem interrupcoes UART.
+}
+
+bool botaoEstaPressionado() {
+  return (PIND & _BV(PIND2)) == 0; // Nivel baixo: botao pressionado.
+}
+
+void trocarModo(uint32_t agora) {
+  if (modoAtual == MANUAL) {
+    modoAtual = PISCA;
+    instantePisca = agora;
+    ledPiscaLigado = true; // Primeiro semiperiodo inicia aceso.
+    PORTB |= _BV(PORTB0); // LED de modo ligado.
+  } else {
+    modoAtual = MANUAL;
+    ledPiscaLigado = false;
+    PORTB &= (uint8_t)~_BV(PORTB0); // LED de modo desligado.
+  }
+}
+
+void atualizarBotao(uint32_t agora) {
+  switch (estadoBotao) {
+    case BOTAO_ARMADO:
+      if (eventoINT0 != 0) {
+        eventoINT0 = 0;
+        instanteDebounce = agora;
+        estadoBotao = CONFIRMAR_PRESSAO;
+      }
+      break;
+
+    case CONFIRMAR_PRESSAO:
+      if ((uint32_t)(agora - instanteDebounce) >= DEBOUNCE_MS) {
+        if (botaoEstaPressionado()) {
+          trocarModo(agora); // Uma unica alternancia por pressao confirmada.
+          estadoBotao = AGUARDAR_LIBERACAO;
+        } else {
+          // Pulso invalido: exigir liberacao estavel antes de rearmar.
+          instanteDebounce = agora;
+          estadoBotao = CONFIRMAR_LIBERACAO;
+        }
+      }
+      break;
+
+    case AGUARDAR_LIBERACAO:
+      if (!botaoEstaPressionado()) {
+        instanteDebounce = agora;
+        estadoBotao = CONFIRMAR_LIBERACAO;
+      }
+      break;
+
+    case CONFIRMAR_LIBERACAO:
+      if (botaoEstaPressionado()) {
+        estadoBotao = AGUARDAR_LIBERACAO;
+      } else if ((uint32_t)(agora - instanteDebounce) >= DEBOUNCE_MS) {
+        EIFR = _BV(INTF0); // Descarta eventual borda pendente do repique.
+        EIMSK |= _BV(INT0); // Rearma para o proximo pressionamento.
+        estadoBotao = BOTAO_ARMADO;
+      }
+      break;
+  }
+}
+
+void atualizarADC(uint32_t agora) {
+  if (adcEmConversao && (ADCSRA & _BV(ADSC)) == 0) {
+    leituraADC = ADC; // Acesso de 16 bits: le ADCL antes de ADCH.
+    adcEmConversao = false;
+  }
+
+  if (!adcEmConversao && (uint32_t)(agora - instanteADC) >= PERIODO_ADC_MS) {
+    instanteADC = agora;
+    ADCSRA |= _BV(ADSC); // Inicia conversao; nao fica esperando terminar.
+    adcEmConversao = true;
+  }
+}
+
+void atualizarPisca(uint32_t agora) {
+  if (modoAtual == PISCA &&
+      (uint32_t)(agora - instantePisca) >= SEMIPERIODO_PISCA_MS) {
+    // Mantem a fase do Timer1 mesmo se uma iteracao atrasar alguns ticks.
+    uint32_t semiperiodos = (uint32_t)(agora - instantePisca) / SEMIPERIODO_PISCA_MS;
+    instantePisca += semiperiodos * SEMIPERIODO_PISCA_MS;
+    if ((semiperiodos & 1U) != 0) {
+      ledPiscaLigado = !ledPiscaLigado;
+    }
+  }
+}
+
+void aplicarPWM(uint8_t duty) {
+  if (duty == ultimoPWM) return;
+  ultimoPWM = duty;
+
+  if (duty == 0) {
+    // Forca 0% sem os pulsos residuais possiveis nos extremos do PWM.
+    TCCR2A &= (uint8_t)~(_BV(COM2B1) | _BV(COM2B0));
+    PORTD &= (uint8_t)~_BV(PORTD3);
+  } else if (duty == 255) {
+    // Forca 100% e garante LED totalmente ligado no modo PISCA.
+    TCCR2A &= (uint8_t)~(_BV(COM2B1) | _BV(COM2B0));
+    PORTD |= _BV(PORTD3);
+  } else {
+    OCR2B = duty;
+    // PWM nao invertido (COM2B1=1, COM2B0=0) em OC2B/D3.
+    TCCR2A = (TCCR2A & (uint8_t)~_BV(COM2B0)) | _BV(COM2B1);
+  }
+}
